@@ -17,6 +17,7 @@ import httpx
 from .auth import (
     IOS_PROFILE,
     HaloOAuth,
+    _redact,
     build_http_client,
     client_profile,
     resolve_client_secret,
@@ -1717,7 +1718,7 @@ class HaloClient:
             )
         if raise_for_status and response.is_error:
             raise HaloAPIError(
-                f"Halo API request failed with HTTP {response.status_code}.",
+                _api_error_message(response),
                 status_code=response.status_code,
                 method=method,
                 path=path,
@@ -1733,6 +1734,38 @@ class HaloClient:
                 "Halo returned a response that was not valid JSON.",
                 status_code=response.status_code,
             ) from exc
+
+
+def _api_error_message(response: httpx.Response) -> str:
+    """Build an API failure message, keeping the server's own explanation.
+
+    Halo reports machine-readable ``errorCode``/``message`` fields alongside
+    the HTTP status; dropping them left callers with a bare "HTTP 400" and no
+    way to tell e.g. a version gate from a bad request. Values are redacted
+    with the auth layer's rules before inclusion.
+    """
+
+    base = f"Halo API request failed with HTTP {response.status_code}."
+    try:
+        body = response.json()
+    except (json.JSONDecodeError, ValueError):
+        return base
+    if not isinstance(body, dict):
+        return base
+    parts = [base]
+    code = body.get("errorCode")
+    if isinstance(code, int):
+        parts.append(f"errorCode {code}")
+    message = body.get("message")
+    if isinstance(message, str) and message.strip():
+        parts.append(_redact(message.strip())[:240])
+    if code == 3003:
+        parts.append(
+            "Halo rejects unsupported client app versions. Update halo-collar-api; "
+            "if the error persists, re-run `halo auth login` so the stored session "
+            "re-saves a supported client version."
+        )
+    return " ".join(parts)
 
 
 def _video_assets(configuration: Any) -> list[dict[str, Any]]:

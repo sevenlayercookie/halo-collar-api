@@ -51,7 +51,7 @@ def test_pkce_login_and_callback_validation() -> None:
     assert body["client_secret"] == ["secret"]
     assert "Cookie" not in requests[0].headers
     assert requests[0].headers["Accept"] == "*/*"
-    assert requests[0].headers["User-Agent"].startswith("Halo/1030 ")
+    assert requests[0].headers["User-Agent"].startswith("Halo/1048 ")
 
 
 def test_callback_state_must_match() -> None:

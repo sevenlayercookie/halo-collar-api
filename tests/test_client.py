@@ -1968,3 +1968,27 @@ def test_name_check_still_raises_on_unexpected_failures(tmp_path) -> None:
     client = _stub_client(tmp_path, lambda _: httpx.Response(500))
     with pytest.raises(HaloAPIError):
         client.pet_name_is_available("Scout")
+
+
+def test_api_error_message_surfaces_server_error_fields() -> None:
+    from halo_collar.client import _api_error_message
+
+    resp = httpx.Response(
+        400,
+        json={
+            "errorCode": 3003,
+            "message": "The provided client's version '2.12.0.1030' is not supported.",
+        },
+    )
+    msg = _api_error_message(resp)
+    assert "HTTP 400" in msg
+    assert "errorCode 3003" in msg
+    assert "not supported" in msg
+    assert "halo auth login" in msg
+
+
+def test_api_error_message_falls_back_for_unusable_body() -> None:
+    from halo_collar.client import _api_error_message
+
+    resp = httpx.Response(500, text="not json")
+    assert _api_error_message(resp) == "Halo API request failed with HTTP 500."

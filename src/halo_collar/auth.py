@@ -42,13 +42,13 @@ class OAuthClientProfile:
 IOS_PROFILE = OAuthClientProfile(
     name="iOS",
     client_id="halo.app.ios",
-    app_version="2.12.0.1030",
-    token_user_agent="Halo/1030 CFNetwork/3890.100.1 Darwin/27.0.0",
+    app_version="2.16.0.1048",
+    token_user_agent="Halo/1048 CFNetwork/3890.100.1 Darwin/27.0.0",
 )
 ANDROID_PROFILE = OAuthClientProfile(
     name="Android",
     client_id="halo.app.android",
-    app_version="2.12.0.590",
+    app_version="2.16.0.1048",
     token_user_agent="Dalvik/2.1.0 (Linux; U; Android 13)",
 )
 CLIENT_PROFILES = {
