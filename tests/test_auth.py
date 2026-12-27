@@ -54,6 +54,26 @@ def test_pkce_login_and_callback_validation() -> None:
     assert requests[0].headers["User-Agent"].startswith("Halo/1030 ")
 
 
+def test_auth_error_surfaces_server_oauth_fields() -> None:
+    payload = {
+        "error": "invalid_request",
+        "error_code": "captcha_token_missing",
+        "error_description": "Captcha token is missing. Send it in the request.",
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json=payload, headers={"X-Correlation-ID": "corr-1"})
+
+    oauth = HaloOAuth(
+        "secret", profile=ANDROID_PROFILE, http=httpx.Client(transport=httpx.MockTransport(handler))
+    )
+    with pytest.raises(AuthenticationError) as excinfo:
+        oauth.password_login("person@example.invalid", "hunter2")
+    message = str(excinfo.value)
+    assert "captcha_token_missing" in message
+    assert "Captcha token is missing" in message
+
+
 def test_callback_state_must_match() -> None:
     oauth = HaloOAuth(
         "secret",

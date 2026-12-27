@@ -152,6 +152,23 @@ the one-time authorization grant is invalid. The client stops and asks for a new
 login and removes the dead tokens while retaining non-token settings. It never
 stores the Halo account password.
 
+### When the hosted page's captcha misbehaves
+
+Two failure modes users hit on 2026-12-27, and what works:
+
+- **Captcha widget never renders** (empty captcha area, disabled Log In button,
+  spinner forever): browser extensions can break the Turnstile widget. Retry in a
+  window with extensions disabled (incognito) before concluding the page is
+  broken. CSP warnings in the page console can come from extension-injected
+  scripts rather than the site itself.
+- **`captcha_token_missing` (HTTP 400) on `--password-grant`:** Halo's token
+  endpoint now requires a captcha token server-side that this client does not
+  send. No browser-free workaround exists for this grant today.
+- **Browser-free form POSTs bouncing back to the login page:** direct POSTs to
+  `/pages/account/log-in` (correct credentials, no captcha token) are rejected
+  while the hosted page's own submission succeeds. Use the hosted browser flow
+  in a clean window and paste the `haloapp://callback` URL it produces.
+
 ## Using the CLI
 
 Commands are `noun verb`:
