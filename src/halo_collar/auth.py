@@ -411,6 +411,13 @@ def _server_validation(payload: dict[str, Any]) -> str:
         value = payload.get(key)
         if isinstance(value, str):
             parts.append(f"{key}={_redact(value)}")
+    for key in ("error", "error_code", "error_description"):
+        value = payload.get(key)
+        if isinstance(value, str):
+            # OAuth error fields are server prose/identifiers, not credentials;
+            # strip URLs only so descriptions stay readable.
+            cleaned = re.sub(r"\S+://\S+", "<redacted-url>", value)
+            parts.append(f"{key}={' '.join(cleaned.split())[:240]}")
 
     validation = payload.get("ValidationErrors")
     if isinstance(validation, dict):
