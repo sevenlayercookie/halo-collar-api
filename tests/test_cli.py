@@ -82,7 +82,7 @@ def test_password_login_prompts_securely_and_stores_android_session(
     assert prompted == ["Halo account password (input hidden; never stored): "]
     state = json.loads(state_path.read_text())
     assert state["auth_profile"]["client_id"] == "halo.app.android"
-    assert state["auth_profile"]["app_version"] == "2.12.0.590"
+    assert state["auth_profile"]["app_version"] == "2.16.0.1048"
     assert state["tokens"]["refresh_token"] == "refresh"
     assert state["settings"]["timezone"] == "America/Chicago"
     assert "person@example.com" not in state_path.read_text()
